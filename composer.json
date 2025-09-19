@@ -1,0 +1,14 @@
+{
+    "name": "init/ffm_formatter",
+    "description": "File formatter without Icon",
+    "type": "drupal-custom-module",
+    "license": "TO-BE-DEFINED",
+    "authors": [
+        {
+            "name": "Darko Antunović",
+            "email": "darkospartak999@gmail.com"
+        }
+    ],
+    "minimum-stability": "dev",
+    "require": {}
+}

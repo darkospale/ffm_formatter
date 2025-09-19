@@ -1,0 +1,42 @@
+variables:
+  TEST_BASE: /opt/init/DrupalTest
+  MODULE_DIR: web/modules/$CI_PROJECT_ID
+
+stages:
+  - static-tests
+  - prepare-environment
+  - drupal-tests
+
+1 - check syntax:
+  stage: static-tests
+  script:
+    - for FILE in `find . -regextype posix-egrep -type f -regex "^.*(php|module|install)$"` ; do php -l $FILE && echo "Syntaxcheck $FILE failed." || exit 1 ; done
+
+2 - check codestyle:
+  stage: static-tests
+  script:
+    - pwd
+    - ls -l
+    - ~/bin/phpcs . 
+  allow_failure: true
+
+1 - prepare test environment:
+  stage: prepare-environment
+  script:
+    - rsync -aHAX ./ $TEST_BASE/$MODULE_DIR/ --delete --exclude=.git
+
+1 - unit tests:
+  stage: drupal-tests
+  variables:
+    GIT_CHECKOUT: "false"
+  script:
+    - cd $TEST_BASE
+    - vendor/bin/phpunit --configuration phpunit.xml --colors=never $MODULE_DIR
+
+2 - drupal tests:
+  stage: drupal-tests
+  variables:
+    GIT_CHECKOUT: "false"
+  script:
+    - cd $TEST_BASE
+    - vendor/bin/drupal-check --no-ansi --no-interaction -d -a $MODULE_DIR
